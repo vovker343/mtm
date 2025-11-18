@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html style="background-color:black;">
+    <head></head>
+    <body>
+        <div style="display:grid;color:white;">
+            <textarea id="os" style="height: 150px; resize: none; background-color: #202020; color: white;"></textarea>
+        </div>
+        <p style="color: white;">Solutions: <span id="sc"></span><br>STM length: <span id="ol"></span><br>MTM length: <span id="sl"></span></p>
+    </body>
+    <script>
+        const d = document.getElementById("os");
+        const g = document.getElementById("sc");
+        const f = document.getElementById("ol");
+        const h = document.getElementById("sl");
+        let sol = "";
+        let ol = 0;
+        let sl = 0;
+        const countMoves = solution => solution.length;
+        const countMovesMTM = solution => solution.replace(/(.)\1+/g, '$1').length;
+        d.addEventListener("input", e => {
+            if (!/^[RULD 1234567890\n]+$/.test(d.value)) {return;}
+            sol = d.value.split("\n").filter(el=>el);
+            sol = sol.map(formatSolution);
+            ol = Math.trunc(sol.map(countMoves).reduce((acc, el) => acc + el) / sol.length * 1000) / 1000;
+            sl = Math.trunc(sol.map(countMovesMTM).reduce((acc, el) => acc + el) / sol.length * 1000) / 1000;
+            f.innerText = ol;
+            h.innerText = sl;
+            g.innerText = sol.length;
+        })
+        const formatSolution = (pattern) => {
+            pattern = pattern.replace(" ","")
+            // Split the pattern into parts (letter + number pairs)
+            const parts = pattern.match(/([A-Za-z]+\d+)|([A-Za-z](?![0-9]))/g) || [];
+            let result = '';
+            
+            for (const part of parts) {
+                // Check if part has digits
+                const digitMatch = part.match(/\d+/);
+                if (digitMatch) {
+                    // Extract letters and count
+                    const letters = part[digitMatch.index-1];
+                    const otherLetters = part.slice(0,digitMatch.index-1);
+                    const count = parseInt(digitMatch[0], 10);
+                    result += otherLetters;
+                    result += letters.repeat(count);
+                } else {
+                    // Single character without number (count = 1)
+                    result += part;
+                }
+            }
+            
+            return result;
+        }
+    </script>
+</html>
